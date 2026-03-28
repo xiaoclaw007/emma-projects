@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 PS16 Trivia Challenge!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --pink: #FF6B9D;
+            --purple: #C44AFF;
+            --blue: #4ECDC4;
+            --yellow: #FFE66D;
+            --orange: #FF8A5C;
+            --green: #51E898;
+            --dark: #2D1B69;
+            --light: #F8F0FF;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--dark);
+        }
+
+        /* Floating background shapes */
+        .bg-shapes {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bg-shapes span {
+            position: absolute;
+            display: block;
+            font-size: 2rem;
+            animation: float 15s infinite;
+            opacity: 0.3;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ===== SCREENS ===== */
+        .screen { display: none; }
+        .screen.active { display: block; animation: slideIn 0.5s ease; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== WELCOME SCREEN ===== */
+        .welcome-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-top: 30px;
+        }
+        .welcome-card .school-badge {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .welcome-card h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+        .welcome-card .subtitle {
+            font-size: 1.1rem;
+            color: #888;
+            margin-bottom: 25px;
+        }
+        .welcome-card .school-name {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1rem;
+            color: var(--blue);
+            margin-bottom: 25px;
+        }
+        .name-input-group {
+            display: flex;
+            gap: 10px;
+            max-width: 400px;
+            margin: 0 auto 25px;
+        }
+        .name-input-group input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 3px solid #E8E0F0;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .name-input-group input:focus {
+            border-color: var(--purple);
+        }
+        .btn {
+            display: inline-block;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: white;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .btn:active { transform: translateY(0); }
+        .btn-primary { background: linear-gradient(135deg, var(--purple), var(--pink)); }
+        .btn-green { background: linear-gradient(135deg, var(--green), var(--blue)); }
+        .btn-orange { background: linear-gradient(135deg, var(--orange), var(--pink)); }
+        .btn-small { padding: 10px 20px; font-size: 0.9rem; }
+
+        /* ===== CATEGORY SCREEN ===== */
+        .category-card {
+            background: white;
+            border-radius: 30px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        .category-card h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        .player-greeting {
+            font-size: 1rem;
+            color: #888;
+            margin-bottom: 25px;
+        }
+        .categories-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .category-btn {
+            background: white;
+            border: 3px solid #E8E0F0;
+            border-radius: 20px;
+            padding: 25px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .category-btn:hover {
+            border-color: var(--purple);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(196, 74, 255, 0.15);
+        }
+        .category-btn .cat-emoji { font-size: 2.5rem; margin-bottom: 8px; }
+        .category-btn .cat-name {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+        .category-btn .cat-count {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 3px;
+        }
+        .category-btn.completed {
+            border-color: var(--green);
+            background: #F0FFF5;
+        }
+        .category-btn.completed .cat-name::after {
+            content: ' ✅';
+        }
+
+        /* ===== QUIZ SCREEN ===== */
+        .quiz-card {
+            background: white;
+            border-radius: 30px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .quiz-header .category-label {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1rem;
+            color: var(--purple);
+        }
+        .quiz-header .progress-text {
+            font-weight: 700;
+            color: #888;
+        }
+        .progress-bar-track {
+            width: 100%;
+            height: 12px;
+            background: #E8E0F0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple), var(--pink));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        .question-number {
+            font-size: 0.9rem;
+            color: var(--blue);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .question-text {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.4rem;
+            color: var(--dark);
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        .answers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .answer-btn {
+            width: 100%;
+            padding: 16px 20px;
+            background: white;
+            border: 3px solid #E8E0F0;
+            border-radius: 15px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        .answer-btn:hover:not(.disabled) {
+            border-color: var(--purple);
+            background: #F8F0FF;
+        }
+        .answer-btn.correct {
+            border-color: var(--green);
+            background: #E8FFF0;
+            color: #1B8A4A;
+        }
+        .answer-btn.wrong {
+            border-color: #FF4757;
+            background: #FFF0F0;
+            color: #FF4757;
+        }
+        .answer-btn.disabled { cursor: default; opacity: 0.6; }
+        .answer-btn.disabled.correct { opacity: 1; }
+
+        .feedback-box {
+            display: none;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-top: 15px;
+            font-weight: 700;
+            text-align: center;
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .feedback-box.correct {
+            background: #E8FFF0;
+            color: #1B8A4A;
+            display: block;
+        }
+        .feedback-box.wrong {
+            background: #FFF0F0;
+            color: #FF4757;
+            display: block;
+        }
+        .fun-fact {
+            margin-top: 10px;
+            padding: 12px 15px;
+            background: #FFF8E0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #8B6914;
+            display: none;
+        }
+        .fun-fact.show { display: block; animation: popIn 0.4s ease; }
+
+        .next-btn-container {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+        .next-btn-container.show { display: block; animation: popIn 0.3s ease; }
+
+        .score-display {
+            text-align: center;
+            margin-top: 15px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.1rem;
+            color: var(--purple);
+        }
+        .streak-display {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--orange);
+            font-weight: 700;
+        }
+
+        /* ===== RESULTS SCREEN ===== */
+        .results-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        .results-emoji { font-size: 5rem; animation: bounce 1.5s infinite; }
+        .results-card h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: var(--dark);
+            margin: 10px 0;
+        }
+        .results-score {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 10px 0;
+        }
+        .results-detail {
+            color: #888;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .stars-container {
+            font-size: 2.5rem;
+            margin: 10px 0 20px;
+        }
+        .results-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ===== LEADERBOARD SCREEN ===== */
+        .leaderboard-card {
+            background: white;
+            border-radius: 30px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        .leaderboard-card h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8rem;
+            text-align: center;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        .leaderboard-subtitle {
+            text-align: center;
+            color: #888;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .leaderboard-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 8px 16px;
+            border: 2px solid #E8E0F0;
+            border-radius: 10px;
+            background: white;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--purple);
+            color: white;
+            border-color: var(--purple);
+        }
+        .leaderboard-list { list-style: none; }
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 15px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+        .leaderboard-item:nth-child(1) { background: linear-gradient(135deg, #FFF8E0, #FFFDF5); }
+        .leaderboard-item:nth-child(2) { background: linear-gradient(135deg, #F0F0F0, #FAFAFA); }
+        .leaderboard-item:nth-child(3) { background: linear-gradient(135deg, #FFF0E8, #FFFAF5); }
+        .leaderboard-item:nth-child(n+4) { background: #FAFAFA; }
+        .rank {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.2rem;
+            width: 40px;
+            text-align: center;
+        }
+        .rank-1 .rank { color: #FFD700; }
+        .rank-2 .rank { color: #C0C0C0; }
+        .rank-3 .rank { color: #CD7F32; }
+        .player-info { flex: 1; margin-left: 10px; }
+        .player-name { font-weight: 800; color: var(--dark); }
+        .player-date { font-size: 0.75rem; color: #aaa; }
+        .player-score {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.1rem;
+            color: var(--purple);
+        }
+        .no-scores {
+            text-align: center;
+            padding: 30px;
+            color: #aaa;
+            font-weight: 600;
+        }
+        .back-btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* ===== CONFETTI ===== */
+        .confetti-container {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confettiFall 3s ease-in forwards;
+        }
+        @keyframes confettiFall {
+            to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ===== TIMER BAR ===== */
+        .timer-bar-track {
+            width: 100%;
+            height: 8px;
+            background: #E8E0F0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .timer-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--yellow), var(--orange));
+            border-radius: 5px;
+            transition: width 0.1s linear;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 500px) {
+            .welcome-card h1 { font-size: 1.6rem; }
+            .question-text { font-size: 1.15rem; }
+            .categories-grid { grid-template-columns: 1fr; }
+            .name-input-group { flex-direction: column; }
+            .results-buttons { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Floating background emojis -->
+<div class="bg-shapes" id="bgShapes"></div>
+
+<!-- WELCOME SCREEN -->
+<div class="container">
+    <div class="screen active" id="welcomeScreen">
+        <div class="welcome-card">
+            <div class="school-badge">🏫</div>
+            <h1>PS16 Trivia Challenge!</h1>
+            <div class="school-name">Cornelia F. Bradford School 🎓</div>
+            <div class="subtitle">How well do you know your school, your city, and your country?</div>
+            <div class="name-input-group">
+                <input type="text" id="playerName" placeholder="Enter your name..." maxlength="20" autocomplete="off">
+            </div>
+            <button class="btn btn-primary" id="startBtn" onclick="startGame()">Let's Play! 🚀</button>
+            <div style="margin-top: 15px;">
+                <button class="btn btn-small btn-green" onclick="showLeaderboard()">🏆 Leaderboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATEGORY SCREEN -->
+    <div class="screen" id="categoryScreen">
+        <div class="category-card">
+            <h2>Pick a Category! 🎯</h2>
+            <div class="player-greeting" id="playerGreeting"></div>
+            <div class="categories-grid" id="categoriesGrid"></div>
+            <button class="btn btn-small btn-green" onclick="showLeaderboard()">🏆 Leaderboard</button>
+        </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="screen" id="quizScreen">
+        <div class="quiz-card">
+            <div class="quiz-header">
+                <span class="category-label" id="quizCategoryLabel"></span>
+                <span class="progress-text" id="progressText"></span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+            <div class="timer-bar-track">
+                <div class="timer-bar-fill" id="timerBar"></div>
+            </div>
+            <div class="question-number" id="questionNumber"></div>
+            <div class="question-text" id="questionText"></div>
+            <div class="answers-list" id="answersList"></div>
+            <div class="feedback-box" id="feedbackBox"></div>
+            <div class="fun-fact" id="funFact"></div>
+            <div class="score-display" id="scoreDisplay"></div>
+            <div class="streak-display" id="streakDisplay"></div>
+            <div class="next-btn-container" id="nextBtnContainer">
+                <button class="btn btn-primary" onclick="nextQuestion()">Next Question ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div class="screen" id="resultsScreen">
+        <div class="results-card">
+            <div class="results-emoji" id="resultsEmoji"></div>
+            <h2 id="resultsTitle"></h2>
+            <div class="stars-container" id="starsContainer"></div>
+            <div class="results-score" id="resultsScore"></div>
+            <div class="results-detail" id="resultsDetail"></div>
+            <div class="results-buttons">
+                <button class="btn btn-primary" onclick="showCategories()">More Categories 📚</button>
+                <button class="btn btn-orange" onclick="replayCategory()">Play Again 🔄</button>
+                <button class="btn btn-green" onclick="showLeaderboard()">Leaderboard 🏆</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEADERBOARD SCREEN -->
+    <div class="screen" id="leaderboardScreen">
+        <div class="leaderboard-card">
+            <h2>🏆 Hall of Fame</h2>
+            <div class="leaderboard-subtitle">Top trivia stars!</div>
+            <div class="leaderboard-tabs" id="leaderboardTabs"></div>
+            <ul class="leaderboard-list" id="leaderboardList"></ul>
+            <div class="back-btn-container">
+                <button class="btn btn-primary btn-small" onclick="goBack()">⬅️ Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confetti container -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ===== TRIVIA DATA =====
+const categories = [
+    {
+        id: 'ps16',
+        name: 'Our School PS16',
+        emoji: '🏫',
+        questions: [
+            {
+                q: "What is the full name of PS16?",
+                options: ["Cornelia F. Bradford School", "Christopher Columbus School", "Clara Barton School", "Charles F. Brown School"],
+                correct: 0,
+                fact: "The school is named after Cornelia F. Bradford, a community leader who helped families in Jersey City!"
+            },
+            {
+                q: "PS16 wants students to become what kind of learners?",
+                options: ["Old-fashioned learners", "21st-century learners", "Speed learners", "Textbook-only learners"],
+                correct: 1,
+                fact: "PS16 prepares students with technology skills for success in a global world! 🌍"
+            },
+            {
+                q: "What does PS16 nurture through appreciation of the arts?",
+                options: ["Only math skills", "Cultural awareness", "Sports talent", "Cooking ability"],
+                correct: 1,
+                fact: "PS16 believes in tolerance, diversity, and cultural awareness through the arts! 🎨"
+            },
+            {
+                q: "Which value is part of PS16's mission?",
+                options: ["Competition", "Isolation", "Tolerance and diversity", "Silence"],
+                correct: 2,
+                fact: "PS16 values tolerance, diversity, and respect for everyone! 💛"
+            },
+            {
+                q: "PS16 wants the community to develop a sense of what?",
+                options: ["Fear", "Ownership, spirit, and pride", "Boredom", "Competition"],
+                correct: 1,
+                fact: "School pride means students, parents, and teachers all feel like PS16 is THEIR school! 🙌"
+            },
+            {
+                q: "What school district is PS16 part of?",
+                options: ["New York City Schools", "Jersey City Public Schools", "Newark Public Schools", "Hoboken Schools"],
+                correct: 1,
+                fact: "JCPS (Jersey City Public Schools) is one of the largest school districts in New Jersey!"
+            },
+            {
+                q: "What does the 'PS' in PS16 stand for?",
+                options: ["Pretty Special", "Public School", "Primary Station", "Personal Study"],
+                correct: 1,
+                fact: "PS stands for Public School — a numbering system used in many cities! 📖"
+            },
+            {
+                q: "PS16 wants faculty, staff, parents, students, and community to develop pride in what?",
+                options: ["Only sports teams", "Their school", "Their test scores", "Their lunch menu"],
+                correct: 1,
+                fact: "PS16 is all about community — everyone working together to make the school great! 💪"
+            }
+        ]
+    },
+    {
+        id: 'jerseycity',
+        name: 'Jersey City',
+        emoji: '🌆',
+        questions: [
+            {
+                q: "What state is Jersey City in?",
+                options: ["New York", "Connecticut", "New Jersey", "Pennsylvania"],
+                correct: 2,
+                fact: "Jersey City is the second-largest city in New Jersey! 🏙️"
+            },
+            {
+                q: "What famous river separates Jersey City from New York City?",
+                options: ["Mississippi River", "Hudson River", "Delaware River", "Amazon River"],
+                correct: 1,
+                fact: "The Hudson River is about 315 miles long and was named after explorer Henry Hudson! 🚢"
+            },
+            {
+                q: "What county is Jersey City in?",
+                options: ["Bergen County", "Essex County", "Hudson County", "Morris County"],
+                correct: 2,
+                fact: "Hudson County is named after Henry Hudson, the famous explorer! 🗺️"
+            },
+            {
+                q: "What famous statue can you see from Jersey City?",
+                options: ["The Thinker", "Lincoln Memorial", "Statue of Liberty", "Christ the Redeemer"],
+                correct: 2,
+                fact: "Liberty State Park in Jersey City has one of the best views of Lady Liberty! 🗽"
+            },
+            {
+                q: "What is Liberty State Park famous for?",
+                options: ["Roller coasters", "Views of the Statue of Liberty and Ellis Island", "Ski slopes", "Gold mining"],
+                correct: 1,
+                fact: "Liberty State Park is 1,212 acres and sits right on the waterfront! 🌳"
+            },
+            {
+                q: "What island near Jersey City was the gateway for millions of immigrants?",
+                options: ["Manhattan Island", "Staten Island", "Ellis Island", "Treasure Island"],
+                correct: 2,
+                fact: "Over 12 million immigrants entered the US through Ellis Island between 1892 and 1954! 🌍"
+            },
+            {
+                q: "Jersey City is often called the most _____ city in America.",
+                options: ["Boring", "Diverse", "Tiny", "Cold"],
+                correct: 1,
+                fact: "People from over 70 countries live in Jersey City — it's like the whole world in one city! 🌎"
+            },
+            {
+                q: "What PATH train connects Jersey City to?",
+                options: ["Philadelphia", "Washington D.C.", "Manhattan (New York City)", "Boston"],
+                correct: 2,
+                fact: "The PATH train ride from Jersey City to Manhattan takes only about 15 minutes! 🚇"
+            },
+            {
+                q: "What major park in Jersey City has a science center for kids?",
+                options: ["Central Park", "Liberty Science Center at Liberty State Park", "Yellowstone", "Prospect Park"],
+                correct: 1,
+                fact: "Liberty Science Center has over 100 hands-on exhibits and a giant planetarium! 🔬"
+            },
+            {
+                q: "What neighborhood in Jersey City is known for its Indian restaurants and shops?",
+                options: ["The Heights", "Downtown", "India Square (Journal Square area)", "Greenville"],
+                correct: 2,
+                fact: "India Square on Newark Avenue has some of the best Indian food on the East Coast! 🍛"
+            }
+        ]
+    },
+    {
+        id: 'newjersey',
+        name: 'New Jersey',
+        emoji: '🗺️',
+        questions: [
+            {
+                q: "What is New Jersey's nickname?",
+                options: ["The Sunshine State", "The Garden State", "The Golden State", "The Empire State"],
+                correct: 1,
+                fact: "New Jersey is called the Garden State because of its beautiful farms and gardens! 🌻"
+            },
+            {
+                q: "What is the capital of New Jersey?",
+                options: ["Newark", "Jersey City", "Trenton", "Atlantic City"],
+                correct: 2,
+                fact: "Trenton has been the capital since 1790 — the famous sign on a bridge says 'Trenton Makes, The World Takes'! 🏛️"
+            },
+            {
+                q: "What ocean borders New Jersey?",
+                options: ["Pacific Ocean", "Indian Ocean", "Arctic Ocean", "Atlantic Ocean"],
+                correct: 3,
+                fact: "The Jersey Shore stretches for 130 miles along the Atlantic Ocean! 🏖️"
+            },
+            {
+                q: "New Jersey is famous for which boardwalk city?",
+                options: ["Las Vegas", "Atlantic City", "Orlando", "Miami"],
+                correct: 1,
+                fact: "Atlantic City's boardwalk was built in 1870 and was the first boardwalk in America! 🎡"
+            },
+            {
+                q: "What sport was first played in Hoboken, New Jersey in 1846?",
+                options: ["Football", "Basketball", "Baseball", "Soccer"],
+                correct: 2,
+                fact: "The first organized baseball game was played at Elysian Fields in Hoboken on June 19, 1846! ⚾"
+            },
+            {
+                q: "What famous inventor had his laboratory in Menlo Park, New Jersey?",
+                options: ["Albert Einstein", "Thomas Edison", "Nikola Tesla", "Benjamin Franklin"],
+                correct: 1,
+                fact: "Thomas Edison invented the light bulb and phonograph at his New Jersey lab! 💡"
+            },
+            {
+                q: "What is the state bird of New Jersey?",
+                options: ["Bald Eagle", "Blue Jay", "Eastern Goldfinch", "Cardinal"],
+                correct: 2,
+                fact: "The Eastern Goldfinch is bright yellow and black — like a tiny sunshine bird! 🐦"
+            },
+            {
+                q: "What food is New Jersey famous for?",
+                options: ["Deep dish pizza", "Tacos", "Pork roll / Taylor ham", "Lobster rolls"],
+                correct: 2,
+                fact: "Is it Pork Roll or Taylor Ham? That debate divides North and South Jersey! 🥓"
+            },
+            {
+                q: "How many states were there when New Jersey joined the United States?",
+                options: ["It was the 1st", "It was the 3rd", "It was the 13th", "It was the 50th"],
+                correct: 1,
+                fact: "New Jersey was the 3rd state to ratify the Constitution on December 18, 1787! 🇺🇸"
+            },
+            {
+                q: "What college in New Jersey is one of the oldest in America?",
+                options: ["Rutgers", "Princeton", "Seton Hall", "Stevens"],
+                correct: 1,
+                fact: "Princeton University was founded in 1746 — that's before America was even a country! 🎓"
+            }
+        ]
+    },
+    {
+        id: 'usa',
+        name: 'United States',
+        emoji: '🇺🇸',
+        questions: [
+            {
+                q: "How many states are in the United States?",
+                options: ["48", "50", "51", "52"],
+                correct: 1,
+                fact: "Hawaii was the last state admitted in 1959! 🏝️"
+            },
+            {
+                q: "What is the capital of the United States?",
+                options: ["New York City", "Los Angeles", "Washington, D.C.", "Chicago"],
+                correct: 2,
+                fact: "Washington, D.C. is named after George Washington, the first President! 🏛️"
+            },
+            {
+                q: "What are the colors of the American flag?",
+                options: ["Red, white, and green", "Red, white, and blue", "Blue, yellow, and red", "Black, red, and gold"],
+                correct: 1,
+                fact: "The 50 stars represent the 50 states, and the 13 stripes represent the original 13 colonies! 🇺🇸"
+            },
+            {
+                q: "What is the tallest mountain in the United States?",
+                options: ["Mount Rushmore", "Mount Everest", "Denali (Mount McKinley)", "Mount Whitney"],
+                correct: 2,
+                fact: "Denali in Alaska is 20,310 feet tall — that's almost 4 miles high! ⛰️"
+            },
+            {
+                q: "What is the longest river in the United States?",
+                options: ["Hudson River", "Colorado River", "Ohio River", "Missouri River"],
+                correct: 3,
+                fact: "The Missouri River is 2,341 miles long — it would take about 40 hours to drive that far! 🏞️"
+            },
+            {
+                q: "What holiday celebrates America's independence?",
+                options: ["Thanksgiving", "Memorial Day", "July 4th", "Labor Day"],
+                correct: 2,
+                fact: "America declared independence from Britain on July 4, 1776! 🎆"
+            },
+            {
+                q: "What famous building does the President live in?",
+                options: ["The Capitol", "The Pentagon", "The White House", "Empire State Building"],
+                correct: 2,
+                fact: "The White House has 132 rooms, 35 bathrooms, and 6 levels! 🏠"
+            },
+            {
+                q: "What national bird represents the United States?",
+                options: ["Bald Eagle", "Turkey", "Hawk", "Owl"],
+                correct: 0,
+                fact: "Ben Franklin actually wanted the national bird to be a turkey! 🦅"
+            },
+            {
+                q: "Which state is the largest by area?",
+                options: ["Texas", "California", "Montana", "Alaska"],
+                correct: 3,
+                fact: "Alaska is so big that you could fit Texas inside it more than 2 times! 🗺️"
+            },
+            {
+                q: "What monument has the faces of four presidents carved into it?",
+                options: ["Statue of Liberty", "Washington Monument", "Mount Rushmore", "Lincoln Memorial"],
+                correct: 2,
+                fact: "Mount Rushmore shows Washington, Jefferson, Roosevelt, and Lincoln — it took 14 years to carve! 🗻"
+            }
+        ]
+    }
+];
+
+// ===== GAME STATE =====
+let playerName = '';
+let currentCategory = null;
+let currentQuestionIndex = 0;
+let score = 0;
+let streak = 0;
+let bestStreak = 0;
+let answered = false;
+let timerInterval = null;
+let timeLeft = 0;
+const TIME_PER_QUESTION = 20; // seconds
+let completedCategories = {};
+let previousScreen = 'welcomeScreen';
+
+// ===== LEADERBOARD (localStorage) =====
+function getLeaderboard() {
+    try {
+        return JSON.parse(localStorage.getItem('ps16_leaderboard') || '{}');
+    } catch { return {}; }
+}
+function saveScore(category, name, score, total) {
+    const lb = getLeaderboard();
+    if (!lb[category]) lb[category] = [];
+    lb[category].push({
+        name: name,
+        score: score,
+        total: total,
+        date: new Date().toLocaleDateString()
+    });
+    lb[category].sort((a, b) => b.score - a.score);
+    lb[category] = lb[category].slice(0, 50); // keep top 50
+    localStorage.setItem('ps16_leaderboard', JSON.stringify(lb));
+}
+
+// ===== SCREEN MANAGEMENT =====
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// ===== WELCOME / START =====
+function startGame() {
+    const input = document.getElementById('playerName');
+    playerName = input.value.trim();
+    if (!playerName) {
+        input.style.borderColor = '#FF4757';
+        input.placeholder = "Type your name first! 😊";
+        input.focus();
+        return;
+    }
+    previousScreen = 'welcomeScreen';
+    showCategories();
+}
+
+document.getElementById('playerName').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') startGame();
+});
+
+// ===== CATEGORY SELECTION =====
+function showCategories() {
+    showScreen('categoryScreen');
+    previousScreen = 'categoryScreen';
+    document.getElementById('playerGreeting').textContent = `Hey ${playerName}! Pick a topic to test your brain 🧠`;
+    const grid = document.getElementById('categoriesGrid');
+    grid.innerHTML = '';
+    categories.forEach(cat => {
+        const btn = document.createElement('div');
+        btn.className = 'category-btn' + (completedCategories[cat.id] ? ' completed' : '');
+        btn.innerHTML = `
+            <div class="cat-emoji">${cat.emoji}</div>
+            <div class="cat-name">${cat.name}</div>
+            <div class="cat-count">${cat.questions.length} questions</div>
+        `;
+        btn.onclick = () => startCategory(cat.id);
+        grid.appendChild(btn);
+    });
+}
+
+// ===== START CATEGORY =====
+function startCategory(catId) {
+    currentCategory = categories.find(c => c.id === catId);
+    // Shuffle questions
+    currentCategory._shuffled = [...currentCategory.questions].sort(() => Math.random() - 0.5);
+    currentQuestionIndex = 0;
+    score = 0;
+    streak = 0;
+    bestStreak = 0;
+    showScreen('quizScreen');
+    document.getElementById('quizCategoryLabel').textContent = currentCategory.emoji + ' ' + currentCategory.name;
+    showQuestion();
+}
+
+// ===== SHOW QUESTION =====
+function showQuestion() {
+    answered = false;
+    const questions = currentCategory._shuffled;
+    const q = questions[currentQuestionIndex];
+    const total = questions.length;
+
+    document.getElementById('progressText').textContent = `${currentQuestionIndex + 1} / ${total}`;
+    document.getElementById('progressBar').style.width = ((currentQuestionIndex) / total * 100) + '%';
+    document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1}`;
+    document.getElementById('questionText').textContent = q.q;
+    document.getElementById('feedbackBox').className = 'feedback-box';
+    document.getElementById('feedbackBox').textContent = '';
+    document.getElementById('funFact').className = 'fun-fact';
+    document.getElementById('nextBtnContainer').className = 'next-btn-container';
+    document.getElementById('scoreDisplay').textContent = `Score: ${score} pts`;
+    document.getElementById('streakDisplay').textContent = streak > 1 ? `🔥 ${streak} in a row!` : '';
+
+    // Shuffle answer order
+    const indices = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+    const list = document.getElementById('answersList');
+    list.innerHTML = '';
+    indices.forEach(i => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.textContent = q.options[i];
+        btn.dataset.index = i;
+        btn.onclick = () => selectAnswer(btn, i, q.correct);
+        list.appendChild(btn);
+    });
+
+    // Start timer
+    startTimer();
+}
+
+// ===== TIMER =====
+function startTimer() {
+    timeLeft = TIME_PER_QUESTION;
+    const bar = document.getElementById('timerBar');
+    bar.style.width = '100%';
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeLeft -= 0.1;
+        bar.style.width = Math.max(0, (timeLeft / TIME_PER_QUESTION) * 100) + '%';
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            if (!answered) timeUp();
+        }
+    }, 100);
+}
+
+function timeUp() {
+    answered = true;
+    streak = 0;
+    const q = currentCategory._shuffled[currentQuestionIndex];
+    // Mark all as disabled, highlight correct
+    document.querySelectorAll('.answer-btn').forEach(btn => {
+        btn.classList.add('disabled');
+        if (parseInt(btn.dataset.index) === q.correct) {
+            btn.classList.add('correct');
+        }
+    });
+    const fb = document.getElementById('feedbackBox');
+    fb.className = 'feedback-box wrong';
+    fb.textContent = "⏰ Time's up!";
+    document.getElementById('funFact').textContent = '💡 ' + q.fact;
+    document.getElementById('funFact').className = 'fun-fact show';
+    document.getElementById('nextBtnContainer').className = 'next-btn-container show';
+    document.getElementById('streakDisplay').textContent = '';
+}
+
+// ===== SELECT ANSWER =====
+function selectAnswer(btn, selected, correct) {
+    if (answered) return;
+    answered = true;
+    clearInterval(timerInterval);
+
+    const q = currentCategory._shuffled[currentQuestionIndex];
+    const isCorrect = selected === correct;
+
+    // Disable all buttons
+    document.querySelectorAll('.answer-btn').forEach(b => {
+        b.classList.add('disabled');
+        if (parseInt(b.dataset.index) === correct) b.classList.add('correct');
+    });
+    if (!isCorrect) btn.classList.add('wrong');
+
+    // Scoring: base 100 + time bonus
+    if (isCorrect) {
+        const timeBonus = Math.round((timeLeft / TIME_PER_QUESTION) * 50);
+        const points = 100 + timeBonus;
+        score += points;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+    } else {
+        streak = 0;
+    }
+
+    // Feedback
+    const fb = document.getElementById('feedbackBox');
+    if (isCorrect) {
+        const cheers = ['🎉 Awesome!', '⭐ Amazing!', '🔥 You rock!', '💪 Nailed it!', '✨ Brilliant!', '🎯 Perfect!'];
+        fb.className = 'feedback-box correct';
+        fb.textContent = cheers[Math.floor(Math.random() * cheers.length)];
+    } else {
+        const oops = ['😅 Not quite!', '🤔 Close one!', '💪 Keep going!', '📚 Now you know!'];
+        fb.className = 'feedback-box wrong';
+        fb.textContent = oops[Math.floor(Math.random() * oops.length)];
+    }
+
+    // Fun fact
+    document.getElementById('funFact').textContent = '💡 ' + q.fact;
+    document.getElementById('funFact').className = 'fun-fact show';
+
+    // Update displays
+    document.getElementById('scoreDisplay').textContent = `Score: ${score} pts`;
+    document.getElementById('streakDisplay').textContent = streak > 1 ? `🔥 ${streak} in a row!` : '';
+    document.getElementById('nextBtnContainer').className = 'next-btn-container show';
+}
+
+// ===== NEXT QUESTION =====
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex >= currentCategory._shuffled.length) {
+        showResults();
+    } else {
+        showQuestion();
+    }
+}
+
+// ===== RESULTS =====
+function showResults() {
+    completedCategories[currentCategory.id] = true;
+    const total = currentCategory._shuffled.length;
+    const maxScore = total * 150; // max possible
+    const pct = Math.round((score / maxScore) * 100);
+
+    // Save to leaderboard
+    saveScore(currentCategory.id, playerName, score, total);
+    saveScore('overall', playerName, score, total);
+
+    let emoji, title, stars;
+    if (pct >= 90) { emoji = '🏆'; title = 'TRIVIA CHAMPION!'; stars = '⭐⭐⭐⭐⭐'; }
+    else if (pct >= 70) { emoji = '🌟'; title = 'Super Smart!'; stars = '⭐⭐⭐⭐'; }
+    else if (pct >= 50) { emoji = '😎'; title = 'Great Job!'; stars = '⭐⭐⭐'; }
+    else if (pct >= 30) { emoji = '💪'; title = 'Good Try!'; stars = '⭐⭐'; }
+    else { emoji = '📚'; title = 'Keep Learning!'; stars = '⭐'; }
+
+    document.getElementById('resultsEmoji').textContent = emoji;
+    document.getElementById('resultsTitle').textContent = title;
+    document.getElementById('starsContainer').textContent = stars;
+    document.getElementById('resultsScore').textContent = `${score} pts`;
+    document.getElementById('resultsDetail').textContent =
+        `${currentCategory.name} • Best streak: ${bestStreak} 🔥`;
+
+    showScreen('resultsScreen');
+    document.getElementById('progressBar').style.width = '100%';
+
+    if (pct >= 50) launchConfetti();
+}
+
+function replayCategory() {
+    if (currentCategory) startCategory(currentCategory.id);
+}
+
+// ===== LEADERBOARD =====
+function showLeaderboard() {
+    previousScreen = playerName ? 'categoryScreen' : 'welcomeScreen';
+    showScreen('leaderboardScreen');
+
+    const tabs = document.getElementById('leaderboardTabs');
+    tabs.innerHTML = '';
+
+    // Overall tab + each category
+    const tabList = [{ id: 'overall', name: '🏅 Overall' }];
+    categories.forEach(c => tabList.push({ id: c.id, name: c.emoji + ' ' + c.name }));
+
+    tabList.forEach((t, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+        btn.textContent = t.name;
+        btn.onclick = () => {
+            tabs.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderLeaderboard(t.id);
+        };
+        tabs.appendChild(btn);
+    });
+
+    renderLeaderboard('overall');
+}
+
+function renderLeaderboard(catId) {
+    const lb = getLeaderboard();
+    const scores = lb[catId] || [];
+    const list = document.getElementById('leaderboardList');
+
+    if (scores.length === 0) {
+        list.innerHTML = '<div class="no-scores">No scores yet! Be the first! 🚀</div>';
+        return;
+    }
+
+    const rankEmojis = ['🥇', '🥈', '🥉'];
+    list.innerHTML = scores.slice(0, 15).map((s, i) => `
+        <li class="leaderboard-item rank-${i + 1}">
+            <span class="rank">${rankEmojis[i] || (i + 1)}</span>
+            <div class="player-info">
+                <div class="player-name">${escapeHtml(s.name)}</div>
+                <div class="player-date">${s.date}</div>
+            </div>
+            <span class="player-score">${s.score} pts</span>
+        </li>
+    `).join('');
+}
+
+function goBack() {
+    showScreen(previousScreen);
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+    const container = document.getElementById('confettiContainer');
+    container.innerHTML = '';
+    const colors = ['#FF6B9D', '#C44AFF', '#4ECDC4', '#FFE66D', '#FF8A5C', '#51E898'];
+    for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 2 + 's';
+        piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+        piece.style.width = (5 + Math.random() * 10) + 'px';
+        piece.style.height = (5 + Math.random() * 10) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        container.appendChild(piece);
+    }
+    setTimeout(() => container.innerHTML = '', 4000);
+}
+
+// ===== FLOATING BG EMOJIS =====
+(function initBgShapes() {
+    const emojis = ['📚', '🎓', '⭐', '🏫', '🗽', '🎯', '💡', '🌟', '🎨', '🔬', '⚾', '🗺️'];
+    const container = document.getElementById('bgShapes');
+    for (let i = 0; i < 15; i++) {
+        const span = document.createElement('span');
+        span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        span.style.left = Math.random() * 100 + '%';
+        span.style.animationDelay = Math.random() * 15 + 's';
+        span.style.animationDuration = (10 + Math.random() * 15) + 's';
+        span.style.fontSize = (1.5 + Math.random() * 2) + 'rem';
+        container.appendChild(span);
+    }
+})();
+</script>
+</body>
+</html>
